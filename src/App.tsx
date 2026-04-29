@@ -1,4 +1,4 @@
-import { Activity, ArrowRight, BadgeCheck, Eye, Gauge, Loader2, Sparkles } from "lucide-react";
+import { Activity, ArrowRight, BadgeCheck, Eye, Gauge, Loader2 } from "lucide-react";
 import { FormEvent, useMemo, useState } from "react";
 import { demoReport } from "./demoReport";
 import type { ScoreKey, Tone, VibeReport } from "./types";
@@ -21,26 +21,30 @@ const toneClass: Record<Tone, string> = {
 
 function Radar({ scores }: { scores: VibeReport["scores"] }) {
   const keys = Object.keys(scoreLabels) as ScoreKey[];
+  const center = 150;
   const points = keys
     .map((key, index) => {
       const angle = (Math.PI * 2 * index) / keys.length - Math.PI / 2;
-      const radius = scores[key] * 0.92;
-      return `${100 + Math.cos(angle) * radius},${100 + Math.sin(angle) * radius}`;
+      const radius = scores[key] * 1.08;
+      return `${center + Math.cos(angle) * radius},${center + Math.sin(angle) * radius}`;
     })
     .join(" ");
 
   return (
     <div className="radar-wrap">
-      <svg viewBox="0 0 200 200" role="img" aria-label="Vibe radar chart">
-        {[35, 65, 95].map((radius) => (
-          <circle key={radius} cx="100" cy="100" r={radius} className="radar-ring" />
+      <svg viewBox="0 0 300 300" role="img" aria-label="Vibe radar chart">
+        {[45, 80, 115].map((radius) => (
+          <circle key={radius} cx={center} cy={center} r={radius} className="radar-ring" />
         ))}
         {keys.map((key, index) => {
           const angle = (Math.PI * 2 * index) / keys.length - Math.PI / 2;
+          const labelX = center + Math.cos(angle) * 127;
+          const labelY = center + Math.sin(angle) * 127;
+          const textAnchor = Math.cos(angle) > 0.35 ? "start" : Math.cos(angle) < -0.35 ? "end" : "middle";
           return (
             <g key={key}>
-              <line x1="100" y1="100" x2={100 + Math.cos(angle) * 96} y2={100 + Math.sin(angle) * 96} className="radar-axis" />
-              <text x={100 + Math.cos(angle) * 113} y={104 + Math.sin(angle) * 113} textAnchor="middle">
+              <line x1={center} y1={center} x2={center + Math.cos(angle) * 118} y2={center + Math.sin(angle) * 118} className="radar-axis" />
+              <text x={labelX} y={labelY + 4} textAnchor={textAnchor}>
                 {scoreLabels[key]}
               </text>
             </g>
@@ -135,7 +139,6 @@ export default function App() {
     <main>
       <section className="hero">
         <div className="hero-copy">
-          <div className="eyebrow"><Sparkles size={16} /> Browserbase template concept</div>
           <h1>Vibe Check My Website</h1>
           <p>Send a browser agent through any homepage and turn first impressions into a visual report: emotion, clarity, trust, friction, and the one-line verdict people actually remember.</p>
           <form onSubmit={onSubmit}>
